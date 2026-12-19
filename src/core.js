@@ -114,7 +114,7 @@ const KEY='nflpicks.2026';
    picking another — reconcile could not tell a stale winner from a wild card
    and cleared the lot. Changing your mind about one division should not cost
    you three wild cards. */
-const blank=()=>({name:'',divw:{},ord:{AFC:[],NFC:[]},wild:{AFC:[],NFC:[]},
+const blank=()=>({name:'',date:'',divw:{},ord:{AFC:[],NFC:[]},wild:{AFC:[],NFC:[]},
  win:{},award:{mvp:{},opoy:{},dpoy:{}}});
 let S=blank();
 

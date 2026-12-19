@@ -117,7 +117,7 @@ const KEY='nflpicks.2026';
    picking another — reconcile could not tell a stale winner from a wild card
    and cleared the lot. Changing your mind about one division should not cost
    you three wild cards. */
-const blank=()=>({name:'',divw:{},ord:{AFC:[],NFC:[]},wild:{AFC:[],NFC:[]},
+const blank=()=>({name:'',date:'',divw:{},ord:{AFC:[],NFC:[]},wild:{AFC:[],NFC:[]},
  win:{},award:{mvp:{},opoy:{},dpoy:{}}});
 let S=blank();
 
@@ -1953,7 +1953,16 @@ const kicker=()=>{const n=(S.name||'').trim();
    to say for itself the moment the season starts answering it. Written long,
    and short when a long name has already spent the room — the trophy starts at
    892 and the line is not allowed to run under it. */
-const dated=long=>new Date().toLocaleDateString('en-US',long
+/* Held in S.date as yyyy-mm-dd and captured the first time the cards are
+   opened, so a card saved in January still says the day the picks were made
+   rather than the day the picture was taken. Parsed from the parts: Date.parse
+   reads a bare yyyy-mm-dd as UTC, which lands on the day before anywhere west
+   of Greenwich. */
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const today=()=>ymd(new Date());
+const pickDay=()=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec((S.date||'').trim());
+ return m?new Date(+m[1],+m[2]-1,+m[3]):new Date()};
+const dated=long=>pickDay().toLocaleDateString('en-US',long
  ?{month:'long',day:'numeric',year:'numeric'}
  :{month:'numeric',day:'numeric',year:'numeric'});
 const DH=248;
@@ -2236,9 +2245,14 @@ SEC.share={render(){
 <h1>Your cards</h1>
 </header>
 <section class="sect">
-<div class="sh"><h4>Name</h4></div>
+<div class="sh"><h4>Name</h4><span>Printed across the top of both cards</span></div>
 <input class="awin wide" id="who" type="text" value="${esc(S.name||'')}"
  placeholder="Your name" autocomplete="name" spellcheck="false" aria-label="Your name">
+<div class="dater">
+<label for="when">Dated</label>
+<input class="awin" id="when" type="date" value="${esc(S.date||today())}"
+ aria-label="The day you made these picks">
+</div>
 </section>
 <section class="sect">
 <div class="sh act"><h4>The season</h4>
@@ -2261,6 +2275,13 @@ and hold one to save or send it.</p>
 after(root){
  const who=root.querySelector('#who');
  who.oninput=()=>{S.name=who.value;save();paint()};
+ /* Captured once, on the first look at the cards, so the date stops moving. */
+ if(!S.date){S.date=today();save()}
+ const when=root.querySelector('#when');
+ /* An emptied field falls back to today rather than printing nothing — the
+    card has no state in which it is unsigned. */
+ when.oninput=()=>{S.date=when.value||today();save();paint()};
+ when.onblur=()=>{if(!when.value)when.value=S.date};
  paint();
  root.querySelector('#dl1').onclick=()=>download('card1','season');
  root.querySelector('#dl2').onclick=()=>download('card2','bracket');

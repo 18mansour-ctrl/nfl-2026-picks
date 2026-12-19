@@ -389,6 +389,12 @@ h1,h2,h3,h4,p{margin:0}
 .awin::placeholder{font-weight:400;color:var(--fnt)}
 .awin:focus{box-shadow:var(--cardsh),0 0 0 2px var(--hls)}
 .awin.wide{margin-top:14px}
+/* The date sits under the name because they are printed as one line on the
+   card — the signature. Its own label rather than a section head: it is a
+   second field of the same thing, not a second thing. */
+.dater{display:flex;align-items:center;gap:12px;margin-top:12px}
+.dater label{flex:none;font-size:15px;font-weight:600;letter-spacing:-.018em;color:var(--mut)}
+.dater .awin{width:auto;max-width:210px}
 .awd.has .awin{background:color-mix(in srgb,var(--tc) 12%,var(--card))}
 .awt{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}
 .tmini{display:grid;place-items:center;min-height:40px;border-radius:6px;
